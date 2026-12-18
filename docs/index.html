@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Het C.R.I.N.G.E.!-framework | 10x meer cringe in 30 seconden</title>
+<meta name="description" content="Het 7-staps thumbnail framework dat van elke saaie foto een schreeuwende thumbnail maakt. 10x meer cringe, 0 extra waarde. Gratis, open source, draait in je browser.">
+<style>
+  :root { --geel:#ffe600; --rood:#ff0000; --zwart:#0b0b0b; --paars:#8c3cff; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--zwart); color:#fff; font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif; letter-spacing:.3px; }
+  p, li, label, input, select, small, .lees { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; letter-spacing:0; }
+  a { color: var(--geel); }
+  .lint { background:var(--geel); color:#000; overflow:hidden; white-space:nowrap; border-block:4px solid var(--rood); font-size:18px; padding:6px 0; }
+  .lint span { display:inline-block; padding-left:100%; animation: lint 22s linear infinite; }
+  @keyframes lint { to { transform: translateX(-100%); } }
+  header { text-align:center; padding:36px 16px 20px; background: radial-gradient(circle at 50% 0, #5a0000 0, var(--zwart) 70%); }
+  .nieuw { display:inline-block; background:var(--rood); padding:4px 14px; transform:rotate(-4deg); font-size:20px; animation: knipper 1s steps(2) infinite; }
+  @keyframes knipper { 50% { background:var(--geel); color:#000; } }
+  h1 { font-size: clamp(40px, 9vw, 104px); line-height:.95; margin:14px 0 8px; text-transform:uppercase; text-shadow: 4px 4px 0 var(--rood), 8px 8px 0 #000; }
+  h1 em { color:var(--geel); font-style:italic; }
+  .sub { font-size: clamp(18px, 3.4vw, 30px); color:var(--geel); margin:0 auto 18px; max-width:900px; }
+  .knop { display:inline-block; cursor:pointer; border:4px solid #000; background:var(--geel); color:#000; font:inherit; font-size:24px; padding:12px 22px; text-transform:uppercase; box-shadow:6px 6px 0 var(--rood); text-decoration:none; transition:transform .08s; }
+  .knop:hover { transform: translate(-2px,-2px) rotate(-1deg); }
+  .knop.rood { background:var(--rood); color:#fff; box-shadow:6px 6px 0 var(--geel); }
+  .knop.klein { font-size:17px; padding:8px 14px; box-shadow:4px 4px 0 var(--rood); }
+  main { max-width:1180px; margin:0 auto; padding:0 14px 60px; }
+  h2 { font-size: clamp(30px, 5vw, 54px); text-transform:uppercase; margin:46px 0 14px; color:var(--geel); text-shadow:3px 3px 0 var(--rood); }
+  .tool { display:grid; grid-template-columns: minmax(0,1.7fr) minmax(260px,1fr); gap:18px; align-items:start; }
+  @media (max-width: 860px) { .tool { grid-template-columns: 1fr; } }
+  .doek { border:6px solid var(--geel); background:#222; position:relative; }
+  canvas { display:block; width:100%; height:auto; cursor:crosshair; }
+  .doek small { display:block; padding:6px 10px; background:#000; color:#bbb; }
+  .paneel { background:#161616; border:4px solid var(--rood); padding:14px; }
+  .paneel h3 { margin:0 0 8px; font-size:24px; text-transform:uppercase; color:var(--geel); }
+  .paneel label { display:block; font-size:14px; margin:9px 0 3px; color:#ddd; }
+  .paneel input[type=text] { width:100%; padding:8px; font-size:15px; border:2px solid #555; background:#000; color:#fff; }
+  .paneel input[type=range] { width:100%; accent-color: var(--rood); }
+  .stap { display:flex; gap:8px; align-items:center; margin:5px 0; font-size:14px; }
+  .stap b { font-family: Impact, sans-serif; font-size:20px; color:var(--geel); width:20px; text-align:center; }
+  .rij { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  #niveauLabel { font-family: Impact, sans-serif; font-size:26px; color:var(--rood); }
+  .stappen { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap:14px; }
+  .kaart { background:#fff; color:#000; border:5px solid #000; padding:14px 14px 10px; box-shadow:7px 7px 0 var(--rood); }
+  .kaart:nth-child(even) { transform:rotate(.8deg); box-shadow:7px 7px 0 var(--geel); }
+  .kaart:nth-child(odd) { transform:rotate(-.6deg); }
+  .kaart .letter { font-size:64px; line-height:1; color:var(--rood); float:left; margin-right:10px; }
+  .kaart h3 { margin:0; font-size:24px; text-transform:uppercase; }
+  .kaart p { margin:6px 0 4px; font-size:15px; clear:both; }
+  .cijfers { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px,1fr)); gap:14px; text-align:center; }
+  .cijfers div { border:4px dashed var(--geel); padding:14px 8px; }
+  .cijfers b { display:block; font-size:58px; color:var(--geel); line-height:1; }
+  .cijfers span { font-family:-apple-system, "Segoe UI", Arial, sans-serif; font-size:14px; }
+  details { background:#161616; border-left:6px solid var(--geel); margin:8px 0; padding:10px 14px; }
+  summary { cursor:pointer; font-size:22px; text-transform:uppercase; }
+  footer { text-align:center; padding:26px 14px 50px; color:#999; border-top:4px solid var(--rood); }
+  footer p { font-size:14px; max-width:760px; margin:8px auto; }
+  .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:var(--geel); color:#000; padding:10px 18px; border:4px solid #000; font-size:20px; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .toast.aan { opacity:1; }
+  @media (prefers-reduced-motion: reduce) { .lint span, .nieuw { animation:none; padding-left:0; } }
+</style>
+</head>
+<body>
+<div class="lint"><span>🚨 DE MEESTE MENSEN GEBRUIKEN AI NOG STEEDS VERKEERD 🚨 JIJ STRAKS NIET MEER 🚨 10X MEER CRINGE 🚨 0 EXTRA WAARDE 🚨 REAGEER CRINGE EN IK STUUR JE DE PROMPT 🚨 NIET CLICKBAIT 🚨 NUMMER 3 IS BIZAR 🚨</span></div>
+
+<header>
+  <span class="nieuw">NIEUW! GRATIS! (NOG WEL)</span>
+  <h1>Het <em>C.R.I.N.G.E.!</em><br>framework</h1>
+  <p class="sub">Het 7-staps thumbnail framework dat van elke nette foto een schreeuwende thumbnail maakt. In 30 seconden. 10x meer cringe, 0 extra waarde.</p>
+  <a class="knop" href="#tool">Ja, ik wil 10x cringe 👇</a>
+</header>
+
+<main>
+  <h2 id="tool">Stap 0: gooi er een foto in</h2>
+  <div class="tool">
+    <div>
+      <div class="doek">
+        <canvas id="c" width="1200" height="675" aria-label="Voorbeeld van je cringe thumbnail"></canvas>
+        <small>Klik op de foto om te kiezen wat je willekeurig wilt omcirkelen. Je foto blijft in je browser, er wordt niets geüpload.</small>
+      </div>
+      <div class="rij">
+        <label class="knop" for="bestand">📸 Kies je foto</label>
+        <input id="bestand" type="file" accept="image/*" hidden>
+        <button class="knop rood" id="download">⬇️ Download cringe</button>
+        <button class="knop klein" id="verras">🎲 Verras me</button>
+      </div>
+    </div>
+    <div class="paneel">
+      <h3>Cringe-niveau: <span id="niveauLabel">8</span></h3>
+      <input id="niveau" type="range" min="1" max="11" value="8" aria-label="Cringe-niveau">
+      <small id="niveauTekst" class="lees"></small>
+
+      <h3 style="margin-top:14px">De 7 stappen</h3>
+      <div id="stappen"></div>
+
+      <label for="schreeuw">Schreeuwtekst (stap N)</label>
+      <input id="schreeuw" type="text" value="WTF?!" maxlength="18">
+      <label for="badge">Explosie (stap E)</label>
+      <input id="badge" type="text" value="10X" maxlength="6">
+      <label for="badgeSub">Onder de explosie</label>
+      <input id="badgeSub" type="text" value="MEER CRINGE" maxlength="16">
+      <label for="balk">Onderbalk (stap !)</label>
+      <input id="balk" type="text" value="RECRUITERS HATEN HEM" maxlength="34">
+    </div>
+  </div>
+
+  <h2>Het framework (bewaar deze post)</h2>
+  <div class="stappen">
+    <div class="kaart"><span class="letter">C</span><h3>Contrast kapot</h3><p>Verzadiging op 190%, contrast erbij, door de frituur. Als de huid niet oranje is, ben je te vroeg gestopt.</p></div>
+    <div class="kaart"><span class="letter">R</span><h3>Rode cirkel</h3><p>Omcirkel iets. Maakt niet uit wat. De kijker denkt: daar is iets aan de hand. Er is niets aan de hand.</p></div>
+    <div class="kaart"><span class="letter">I</span><h3>Indringende pijl</h3><p>Wijs naar de cirkel. Voor de mensen die de cirkel hebben gemist. Dikke zwarte rand, altijd.</p></div>
+    <div class="kaart"><span class="letter">N</span><h3>Nietszeggende schreeuw</h3><p>WTF?! of BIZAR of DIT VERANDERT ALLES. Schuin gezet. Hoe minder het zegt, hoe beter het werkt.</p></div>
+    <div class="kaart"><span class="letter">G</span><h3>Glitters</h3><p>Sterretjes zijn het universele teken voor AI. Strooi ze dus overal. Twijfel je? Nog zes erbij.</p></div>
+    <div class="kaart"><span class="letter">E</span><h3>Explosie</h3><p>Een stervorm met een getal en een X. 10X is de ondergrens. Waarvan precies, dat vraagt niemand.</p></div>
+    <div class="kaart"><span class="letter">!</span><h3>Rand en onderbalk</h3><p>Drie randen in rood en geel, plus een onderbalk die belooft dat iemand je haat. Klaar. Posten.</p></div>
+  </div>
+
+  <h2>De resultaten (verzonnen)</h2>
+  <div class="cijfers">
+    <div><b>10X</b><span>meer cringe dan je huidige header</span></div>
+    <div><b>30s</b><span>van nette foto naar spijt</span></div>
+    <div><b>0</b><span>extra waarde, gegarandeerd</span></div>
+    <div><b>97%</b><span>van deze cijfers is uit de duim gezogen</span></div>
+  </div>
+
+  <h2>Reageer CRINGE</h2>
+  <p class="lees">Beloofd is beloofd. Hieronder de reactie die je onder elke AI-header kunt plakken, plus de prompt zelf.</p>
+  <div class="rij">
+    <button class="knop klein" id="kopieerReactie">📋 Kopieer de reactie</button>
+    <a class="knop klein" href="https://github.com/ErikWeertsOG/cringe-framework#de-prompt">🧵 Stuur mij de prompt</a>
+    <a class="knop klein" href="https://github.com/ErikWeertsOG/cringe-framework">⭐ Ster op GitHub</a>
+  </div>
+
+  <h2>Veelgestelde vragen</h2>
+  <details><summary>Is dit serieus?</summary><p>Nee. Het werkt wel echt.</p></details>
+  <details><summary>Waar gaat mijn foto heen?</summary><p>Nergens. Alles gebeurt op een canvas in je eigen browser. Er is geen server, geen account en geen nieuwsbrief.</p></details>
+  <details><summary>Mag ik hier foto's van anderen doorheen halen?</summary><p>Doe het met je eigen beeld, of met dat van iemand die erom kan lachen en het goed vindt. Het is een grap, geen wapen.</p></details>
+  <details><summary>Waarom gaat de schuif tot 11?</summary><p>Omdat 10 de ondergrens is.</p></details>
+  <details><summary>Kan dit ook zonder browser?</summary><p>Ja. Het is eigenlijk een Claude-skill. Installeer hem en zeg "maak dit cringe". Of draai het script los: <code>python scripts/cringe.py foto.jpg --niveau 11</code>.</p></details>
+</main>
+
+<footer>
+  <p>Satire. Gemaakt door <a href="https://github.com/ErikWeertsOG">Erik Weerts</a> omdat een LinkedIn-reactie uit de hand liep. MIT-licentie, doe ermee wat je wilt.</p>
+  <p>Geen cursus, geen masterclass, geen wachtlijst. Echt niet.</p>
+</footer>
+<div class="toast" id="toast">Gekopieerd. Plakken maar.</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const canvas = $('c'), ctx = canvas.getContext('2d');
+  const FONT = 'Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif';
+  const ROOD = '#ff0000', GEEL = '#ffe600';
+  const STAPPEN = [['C','Contrast kapot'],['R','Rode cirkel'],['I','Indringende pijl'],['N','Nietszeggende schreeuw'],['G','Glitters'],['E','Explosie'],['!','Rand en onderbalk']];
+  const NIVEAUS = ['', 'Stagiair met Canva.', 'LinkedIn-coach, eerste week.', 'Webinar-uitnodiging.', 'Groeihacker met ringlamp.', 'Affiliate-marketeer.', 'Crypto-neef.', 'YouTuber met 400 abonnees.', 'AI-goeroe met nieuwsbrief.', 'Dropshipper in Dubai.', 'Volledig losgeslagen.', 'ELF. Hier is geen weg meer terug.'];
+  const SCHREEUW = ['WTF?!','BIZAR!','WAT?!','NIET NORMAAL','KIJK DAN','HUH?!','OMG','DIT DUS','ZIEK!','SERIEUS?!'];
+  const BALK = ['RECRUITERS HATEN HEM','DIT VERANDERT ALLES','99% WEET DIT NIET','IK NAM ONTSLAG HIERVOOR','NIEMAND PRAAT HIEROVER','MIJN BAAS MAG DIT NIET ZIEN','GEEN CLICKBAIT (ECHT NIET)','STOP MET SCROLLEN'];
+  const BADGE = [['10X','MEER CRINGE'],['100X','BETER'],['€0','INVESTERING'],['7','STAPPEN'],['24U','RESULTAAT'],['#1','GEHEIM']];
+  const st = { img:null, niveau:8, seed:7, focus:null, aan:[1,1,1,1,1,1,1] };
+
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+  // Voorbeeldplaatje voor wie nog niets heeft gekozen: een keurige, saaie header.
+  function saaiVoorbeeld() {
+    const c = document.createElement('canvas'); c.width = 1200; c.height = 675;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0,0,0,675); g.addColorStop(0,'#dfe6ee'); g.addColorStop(1,'#b9c4d0');
+    x.fillStyle = g; x.fillRect(0,0,1200,675);
+    x.fillStyle = '#9b7a55'; x.fillRect(0,470,1200,205);
+    x.fillStyle = '#fff'; x.fillRect(470,400,330,200); x.fillStyle = '#c9ced6';
+    for (let i=0;i<6;i++) x.fillRect(500,430+i*26,220+((i*37)%60),8);
+    x.fillStyle = '#f4f1ea'; x.fillRect(930,420,110,120); x.fillStyle = '#4a2e1a'; x.fillRect(940,426,90,14);
+    const b = x.createRadialGradient(225,440,10,240,460,120); b.addColorStop(0,'#ffffff'); b.addColorStop(1,'#8fa3b8');
+    x.fillStyle = b; x.beginPath(); x.arc(240,460,115,0,7); x.fill();
+    x.fillStyle = '#b8892c'; x.fillRect(180,565,120,26);
+    x.fillStyle = '#2c3e50'; x.font = '600 44px -apple-system, "Segoe UI", Arial, sans-serif';
+    x.fillText('Kwartaalupdate Q4', 470, 150);
+    x.font = '26px -apple-system, "Segoe UI", Arial, sans-serif'; x.fillStyle = '#5b6b7b';
+    x.fillText('Een overzicht van de belangrijkste ontwikkelingen', 470, 196);
+    return c;
+  }
+
+  const laad = src => new Promise((ok, fout) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fout; i.src = src; });
+
+  async function frituur(bron, W, H, n) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.drawImage(bron, 0, 0, W, H);
+    const d = x.getImageData(0,0,W,H), p = d.data;
+    const sat = 1 + n * 0.14, con = 1 + n * 0.045;
+    for (let i=0;i<p.length;i+=4) {
+      const l = 0.299*p[i] + 0.587*p[i+1] + 0.114*p[i+2];
+      for (let k=0;k<3;k++) { let v = l + (p[i+k]-l)*sat; v = (v-128)*con + 128; p[i+k] = v<0?0:v>255?255:v; }
+      if (n >= 9) { p[i] = Math.min(255, p[i]*1.08); p[i+2] *= 0.93; }
+    }
+    x.putImageData(d,0,0);
+    if (n >= 7) { // jpeg-artefacten, want echt gefrituurd is nooit scherp
+      const q = n >= 11 ? 0.06 : n >= 9 ? 0.14 : 0.3;
+      try { const j = await laad(c.toDataURL('image/jpeg', q)); x.drawImage(j,0,0); } catch (e) {}
+    }
+    return c;
+  }
+
+  function tekst(s, x, y, px, vul, rand, hoek, opt = {}) {
+    ctx.save(); ctx.translate(x,y); ctx.rotate((hoek||0)*Math.PI/180);
+    ctx.font = `${opt.cursief ? 'italic ' : ''}${px}px ${FONT}`; ctx.textBaseline = 'middle'; ctx.textAlign = opt.uitlijn || 'left';
+    ctx.lineJoin = 'round';
+    if (opt.gloed) { ctx.shadowColor = opt.gloed; ctx.shadowBlur = px*0.5; }
+    ctx.lineWidth = px*0.34; ctx.strokeStyle = '#000'; ctx.strokeText(s,0,0);
+    ctx.shadowBlur = 0;
+    if (rand) { ctx.lineWidth = px*0.2; ctx.strokeStyle = rand; ctx.strokeText(s,0,0); }
+    ctx.fillStyle = vul; ctx.fillText(s,0,0); ctx.restore();
+  }
+
+  function pijl(x0,y0,x1,y1,kleur,dik) {
+    const a = Math.atan2(y1-y0, x1-x0), kop = dik*2.9, br = dik*2.1;
+    const bx = x1-kop*Math.cos(a), by = y1-kop*Math.sin(a);
+    const vorm = e => { ctx.beginPath(); ctx.lineCap = 'round'; ctx.lineWidth = dik+2*e; ctx.moveTo(x0,y0); ctx.lineTo(bx,by); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1+e*1.8*Math.cos(a), y1+e*1.8*Math.sin(a));
+      ctx.lineTo(bx-e*Math.cos(a)+(br+e)*Math.sin(a), by-e*Math.sin(a)-(br+e)*Math.cos(a));
+      ctx.lineTo(bx-e*Math.cos(a)-(br+e)*Math.sin(a), by-e*Math.sin(a)+(br+e)*Math.cos(a)); ctx.closePath(); ctx.fill(); };
+    ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#000'; vorm(dik*0.38);
+    ctx.strokeStyle = ctx.fillStyle = kleur; vorm(0); ctx.restore();
+  }
+
+  function ster(cx,cy,r,punten,binnen,kleur,draai=0) {
+    ctx.beginPath();
+    for (let i=0;i<punten*2;i++) { const rr = i%2 ? r*binnen : r, a = Math.PI*i/punten + draai; ctx[i?'lineTo':'moveTo'](cx+rr*Math.cos(a), cy+rr*Math.sin(a)); }
+    ctx.closePath(); ctx.fillStyle = kleur; ctx.fill();
+  }
+
+  let bezig = 0;
+  async function teken() {
+    const mijn = ++bezig;
+    const bron = st.img || saaiVoorbeeld();
+    const W = Math.min(1600, bron.width), H = Math.round(W * bron.height / bron.width);
+    const n = st.niveau, r = rng(st.seed), u = W/1200, [C,R,I,N,G,E,X] = st.aan;
+    const basis = C ? await frituur(bron, W, H, n) : bron;
+    if (mijn !== bezig) return;
+    canvas.width = W; canvas.height = H; ctx.drawImage(basis,0,0,W,H);
+
+    const f0 = st.focus || (st.img ? null : {x:0.2, y:0.68});
+    const fx = f0 ? f0.x*W : W*(0.14+r()*0.2), fy = f0 ? f0.y*H : H*(0.55+r()*0.2);
+    const straal = Math.min(W,H)*(0.16+n*0.008);
+    let dx = W/2-fx, dy = H*0.42-fy; const len = Math.hypot(dx,dy) || 1;
+    if (len < straal) { dx = 1; dy = -0.6; } const m = Math.hypot(dx,dy); dx/=m; dy/=m;
+
+    if (R) { ctx.save(); ctx.shadowColor = '#fff'; ctx.shadowBlur = 16*u; ctx.strokeStyle = ROOD; ctx.lineWidth = (8+n)*u;
+      ctx.beginPath(); ctx.ellipse(fx,fy,straal,straal*1.08,-0.1,0,7); ctx.stroke(); ctx.stroke(); ctx.restore(); }
+    const staart = straal + (150+n*8)*u;
+    if (I) pijl(fx+dx*staart, fy+dy*staart, fx+dx*(straal+6*u), fy+dy*(straal+6*u), ROOD, (15+n)*u);
+    if (N) { const tx = fx+dx*(staart+20*u), ty = fy+dy*(staart+20*u) - 46*u;
+      tekst($('schreeuw').value.toUpperCase(), Math.min(Math.max(tx, 150*u), W-150*u), Math.max(ty, 70*u), (50+n*3)*u, ROOD, '#fff', -9, {uitlijn:'center', cursief:true}); }
+    if (n >= 9 && I) { const px = W*(0.55+r()*0.25), py = H*(0.72+r()*0.12);
+      pijl(px+120*u, py+110*u, px, py, GEEL, 22*u); tekst('NR. 3 IS BIZAR', px+30*u, py+150*u, 34*u, GEEL, null, -5, {cursief:true}); }
+    if (E) { const bx = fx < W/2 ? W-165*u : 165*u, by = 150*u, br = (112+n*3)*u;
+      ster(bx,by,br+9*u,14,0.74,'#000',-0.2); ster(bx,by,br,14,0.74,ROOD,-0.2);
+      tekst($('badge').value.toUpperCase(), bx, by-22*u, 70*u, GEEL, null, -8, {uitlijn:'center', cursief:true});
+      tekst($('badgeSub').value.toUpperCase(), bx, by+38*u, 27*u, '#fff', null, -8, {uitlijn:'center'}); }
+    if (G) { const aantal = 3 + Math.round(n*1.6);
+      for (let i=0;i<aantal;i++) { const sx = W*(0.04+r()*0.92), sy = H*(0.06+r()*0.86), sr = (12+r()*20)*u;
+        ctx.save(); ctx.shadowColor = '#78c8ff'; ctx.shadowBlur = sr; ster(sx,sy,sr,4,0.2,'#fff'); ster(sx,sy,sr,4,0.2,'#fff'); ctx.restore(); }
+      const pw = 300*u, ph = 52*u, ax = fx < W/2 ? W-pw-26*u : 26*u, ay = (E ? 300 : 30)*u;
+      ctx.fillStyle = '#8c3cff'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4*u; ctx.beginPath(); ctx.roundRect(ax,ay,pw,ph,ph/2); ctx.fill(); ctx.stroke();
+      ster(ax+30*u, ay+ph/2, 15*u, 4, 0.22, GEEL);
+      ctx.font = `${27*u}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText('100% AI-MADE', ax+54*u, ay+ph/2+1*u); }
+    if (n >= 11) { ctx.font = `${72*u}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const e of ['😱','🔥','💰','🚀','🤯','👀']) ctx.fillText(e, W*(0.08+r()*0.84), H*(0.1+r()*0.8)); }
+    if (X) { tekst($('balk').value.toUpperCase(), 34*u, H-52*u, Math.min(46*u, (W-80*u)/($('balk').value.length*0.5+1)), '#fff', ROOD, 0, {gloed:GEEL});
+      [ROOD, GEEL, ROOD].forEach((k,i) => { const o = (i*7+3.5)*u; ctx.strokeStyle = k; ctx.lineWidth = 7*u; ctx.strokeRect(o,o,W-2*o,H-2*o); }); }
+  }
+
+  // bediening
+  $('stappen').innerHTML = STAPPEN.map(([l,naam],i) => `<label class="stap"><input type="checkbox" data-i="${i}" checked><b>${l}</b> ${naam}</label>`).join('');
+  $('stappen').addEventListener('change', e => { st.aan[e.target.dataset.i] = e.target.checked ? 1 : 0; teken(); });
+  const zetNiveau = () => { st.niveau = +$('niveau').value; $('niveauLabel').textContent = st.niveau; $('niveauTekst').textContent = NIVEAUS[st.niveau]; };
+  $('niveau').addEventListener('input', () => { zetNiveau(); teken(); });
+  ['schreeuw','badge','badgeSub','balk'].forEach(id => $(id).addEventListener('input', teken));
+  $('bestand').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; st.img = await laad(URL.createObjectURL(f)); st.focus = null; teken(); });
+  canvas.addEventListener('click', e => { const b = canvas.getBoundingClientRect(); st.focus = { x:(e.clientX-b.left)/b.width, y:(e.clientY-b.top)/b.height }; teken(); });
+  const kies = (lijst, r) => lijst[Math.floor(r()*lijst.length)];
+  $('verras').addEventListener('click', () => { st.seed = Math.floor(Math.random()*1e9); const r = rng(st.seed); st.focus = null;
+    $('schreeuw').value = kies(SCHREEUW,r); $('balk').value = kies(BALK,r); const b = kies(BADGE,r); $('badge').value = b[0]; $('badgeSub').value = b[1]; teken(); });
+  $('download').addEventListener('click', () => canvas.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'cringe-thumbnail.png'; a.click(); }, 'image/png'));
+  $('kopieerReactie').addEventListener('click', async () => {
+    const t = "Sterk begin, maar je laat 90% van de cringe op tafel liggen.\n\nIk heb 'm even door mijn 7-staps thumbnail framework gehaald. Kostte 30 seconden. Resultaat: 10x meer cringe, 0 extra waarde.\n\nDe meeste mensen gebruiken AI nog steeds verkeerd. Jij nu niet meer.\n\nhttps://erikweertsog.github.io/cringe-framework/";
+    try { await navigator.clipboard.writeText(t); } catch (e) {}
+    $('toast').classList.add('aan'); setTimeout(() => $('toast').classList.remove('aan'), 1800);
+  });
+  zetNiveau(); teken();
+})();
+</script>
+</body>
+</html>
