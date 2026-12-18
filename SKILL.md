@@ -54,6 +54,7 @@ Het zijn genres, geen personen. Maak nooit het gezicht, het logo of de huisstijl
    - Waar gaat het over? Daar haal je het genre en de teksten uit.
 
 2. **Schrijf de teksten.** Ze passen bij het onderwerp en zeggen toch niets. Hoofdletters, kort.
+   - Kop (optioneel, max 6 woorden): de belofte in het groot over de foto. `DIT LEERDE IK IN 2027`. Het woord dat moet knallen achteraan.
    - Schreeuw (max 12 tekens): `WTF?!`, `BIZAR!`, `AGREE?`
    - Explosie: een getal met een belofte. `10X` + `MEER CRINGE`, `€0` + `INVESTERING`
    - Onderbalk (max 30 tekens): iemand haat het, niemand weet het, of alles verandert
@@ -66,6 +67,7 @@ Het zijn genres, geen personen. Maak nooit het gezicht, het logo of de huisstijl
    ```bash
    python scripts/cringe.py foto.jpg -o foto-cringe.jpg \
      --stijl youtube --niveau 9 \
+     --kop "Dit leerde ik in 2027" --kop-op 0.04,0.03 --kop-breedte 0.5 \
      --focus 0.16,0.65 \
      --vermijd 0.62,0.20 \
      --schreeuw "WTF?!" \
@@ -73,6 +75,8 @@ Het zijn genres, geen personen. Maak nooit het gezicht, het logo of de huisstijl
      --balk "RECRUITERS HATEN HEM" \
      --tweede-pijl 0.66,0.82 --tweede-tekst "NR. 3 IS BIZAR"
    ```
+
+   Zet de kop in een leeg stuk van de foto, zoals een muur, plafond of lucht. Bij een staande foto is dat meestal linksboven. Verplaats daarna stempel en schreeuw met `--stempel-op` en `--schreeuw-op` als ze de kop raken.
 
    `--vermijd` mag je herhalen, één keer per gezicht of tekstblok. Versiering stuur je met `--extra geld,stralen,grafiek,stempel`. Alle opties: `python scripts/cringe.py --help`. Het script heeft alleen Pillow nodig (`pip install pillow`).
 
