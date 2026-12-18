@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""Het C.R.I.N.G.E.!-framework: van nette foto naar schreeuwende thumbnail.
+"""De cringifier: het C.R.I.N.G.E.!-framework als script.
+
+Maakt van een foto, screenshot of slide een schreeuwende thumbnail. Heb je geen
+beeld, geef dan alleen --titel mee en je krijgt er een uit het niets.
 
 Zeven stappen, elk los uit te zetten:
   C  Contrast kapot        R  Rode cirkel          I  Indringende pijl
   N  Nietszeggende schreeuw G  Glitters            E  Explosie
   !  Rand en onderbalk
 
-Voorbeeld:
+Voorbeelden:
   python cringe.py foto.jpg --niveau 9 --focus 0.16,0.65 --schreeuw "WTF?!"
+  python cringe.py slide.png --stijl goeroe
+  python cringe.py --titel "Ik at 30 dagen alleen kantinebroodjes" --stijl miljonair -o thumb.jpg
+
+Stijlen: youtube, miljonair, goeroe, crypto, roddel (zie --help).
 
 Alle posities zijn fracties van breedte en hoogte (0-1), linksboven is 0,0.
 Alleen Pillow is nodig: pip install pillow
@@ -24,6 +31,20 @@ except ImportError:
     sys.exit("Pillow ontbreekt. Installeer met: pip install pillow")
 
 ROOD, GEEL, ZWART, WIT, PAARS = (255, 0, 0, 255), (255, 230, 0, 255), (0, 0, 0, 255), (255, 255, 255, 255), (140, 60, 255, 255)
+GROEN = (30, 170, 80, 255)
+# a = hoofdkleur, b = steunkleur, extra = versiering die bij het genre hoort
+STIJLEN = {
+    "youtube":   dict(a=ROOD, b=GEEL, extra="", schreeuw="WTF?!", badge=("10X", "MEER CRINGE"),
+                      balk="RECRUITERS HATEN HEM", tweede="NR. 3 IS BIZAR", stempel="NIET CLICKBAIT"),
+    "miljonair": dict(a=(255, 40, 40, 255), b=GEEL, extra="geld,stralen", schreeuw="€10.000?!", badge=("€1", "VS €100.000"),
+                      balk="LAATSTE DIE STOPT WINT", tweede="DIT GING MIS", stempel="24 UUR"),
+    "goeroe":    dict(a=(10, 102, 194, 255), b=(255, 214, 0, 255), extra="grafiek,stempel", schreeuw="AGREE?", badge=("7", "LESSEN"),
+                      balk="IK NAM ONTSLAG. DIT LEERDE IK.", tweede="LES 4 DEED PIJN", stempel="GRATIS PDF"),
+    "crypto":    dict(a=(150, 50, 255, 255), b=(0, 255, 140, 255), extra="grafiek,stralen", schreeuw="TO THE MOON", badge=("100X", "GEGARANDEERD*"),
+                      balk="*GEEN FINANCIEEL ADVIES", tweede="KOOP NU", stempel="LAATSTE KANS"),
+    "roddel":    dict(a=(255, 0, 140, 255), b=GEEL, extra="stempel", schreeuw="SHOCK!", badge=("EXCLUSIEF", "ALLEEN HIER"),
+                      balk="COLLEGA'S DOEN BOEKJE OPEN", tweede="ZIJ WIST VAN NIETS", stempel="ONTHULD"),
+}
 FONTS = [
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "font.ttf"),
     "/System/Library/Fonts/Supplemental/Impact.ttf",
@@ -56,8 +77,10 @@ def punt(waarde):
 
 
 class Cringe:
-    def __init__(self, im, fontpad, niveau, seed):
+    def __init__(self, im, fontpad, niveau, seed, a=ROOD, b=GEEL):
         self.n = niveau
+        self.a, self.b = a, b
+        self.k, self.k_rand = a, WIT  # accent voor cirkel, pijl en schreeuw
         self.rng = random.Random(seed)
         self.fontpad = fontpad
         # werk op 2400 breed en schaal aan het eind terug: gladde randen zonder extra pakketten
@@ -130,7 +153,7 @@ class Cringe:
     def cirkel(self, cx, cy, straal):
         lay = self.laag()
         d = ImageDraw.Draw(lay)
-        d.ellipse([cx - straal, cy - straal * 1.08, cx + straal, cy + straal * 1.08], outline=ROOD, width=int((8 + self.n) * self.u))
+        d.ellipse([cx - straal, cy - straal * 1.08, cx + straal, cy + straal * 1.08], outline=self.k, width=int((8 + self.n) * self.u))
         self.im.alpha_composite(self.gloed(lay, 6, WIT))
         self.im.alpha_composite(lay)
 
@@ -192,18 +215,81 @@ class Cringe:
         lay = self.laag()
         d = ImageDraw.Draw(lay)
         self.ster(d, cx, cy, r + 9 * u, 14, 0.74, ZWART, -0.2)
-        self.ster(d, cx, cy, r, 14, 0.74, ROOD, -0.2)
+        self.ster(d, cx, cy, r, 14, 0.74, self.a, -0.2)
         self.im.alpha_composite(lay)
-        self.tekst(cx, cy - 22 * u, groot, self.past(groot, 70, r * 1.25), GEEL, hoek=8)
+        self.tekst(cx, cy - 22 * u, groot, self.past(groot, 70, r * 1.25), self.b, hoek=8)
         self.tekst(cx, cy + 40 * u, klein, self.past(klein, 28, r * 1.45), WIT, hoek=8)
         return cx, cy, r
 
     # !: rand en onderbalk
     def rand(self):
         d = ImageDraw.Draw(self.im)
-        for i, kl in enumerate((ROOD, GEEL, ROOD)):
+        for i, kl in enumerate((self.a, self.b, self.a)):
             o = int(i * 7 * self.u)
             d.rectangle([o, o, self.W - 1 - o, self.H - 1 - o], outline=kl, width=int(7 * self.u))
+
+    def vrije_plek(self, vermijd, x0=0.06, x1=0.94, y0=0.08, y1=0.9, marge=0.0):
+        for _poging in range(40):
+            x, y = self.W * self.rng.uniform(x0, x1), self.H * self.rng.uniform(y0, y1)
+            if all(math.hypot(x - vx * self.W, y - vy * self.H) > (vr + marge) * self.W for vx, vy, vr in vermijd):
+                break
+        return x, y
+
+    def stralen(self, cx, cy, alfa):
+        """Zonnestralen vanuit een punt: het beeld moet ergens vandaan knallen."""
+        lay = self.laag()
+        d = ImageDraw.Draw(lay)
+        ver = math.hypot(self.W, self.H)
+        for i in range(0, 28, 2):
+            a0, a1 = math.pi * i / 14 + 0.1, math.pi * (i + 1) / 14 + 0.1
+            d.polygon([(cx, cy), (cx + ver * math.cos(a0), cy + ver * math.sin(a0)), (cx + ver * math.cos(a1), cy + ver * math.sin(a1))],
+                      fill=self.b[:3] + (alfa,))
+        self.im.alpha_composite(lay)
+
+    def geldregen(self, vermijd):
+        u = self.u
+        f = self.font(34)
+        for _ in range(6 + self.n):
+            w, h = int(118 * u), int(60 * u)
+            briefje = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            d = ImageDraw.Draw(briefje)
+            d.rounded_rectangle([0, 0, w - 1, h - 1], radius=6 * u, fill=GROEN, outline=ZWART, width=int(4 * u))
+            d.rounded_rectangle([9 * u, 9 * u, w - 9 * u, h - 9 * u], radius=4 * u, outline=(200, 255, 210, 255), width=int(2 * u))
+            d.text((w / 2, h / 2), "€", font=f, fill=WIT, anchor="mm", stroke_width=int(2 * u), stroke_fill=(10, 90, 40, 255))
+            briefje = briefje.rotate(self.rng.uniform(-50, 50), expand=True, resample=Image.BICUBIC)
+            x, y = self.vrije_plek(vermijd, y1=0.84, marge=0.03)
+            self.im.alpha_composite(briefje, (int(x - briefje.width / 2), int(y - briefje.height / 2)))
+
+    def grafiek(self, x0, y0, x1, y1):
+        """Een lijn die omhoog gaat. Wat hij meet, staat er niet bij."""
+        u = self.u
+        pts, stappen = [], 5
+        for i in range(stappen + 1):
+            t = i / stappen
+            zaag = (-0.09 if i % 2 else 0.05) * (y0 - y1) if 0 < i < stappen else 0
+            pts.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t ** 1.6 - zaag))
+        lay = self.laag()
+        d = ImageDraw.Draw(lay)
+        for kl, dik in ((ZWART, 30 * u), (self.b, 16 * u)):
+            d.line(pts[:-1], fill=kl, width=int(dik), joint="curve")
+            for px, py in pts[:-1]:
+                d.ellipse([px - dik / 2, py - dik / 2, px + dik / 2, py + dik / 2], fill=kl)
+        self.im.alpha_composite(lay)
+        self.pijl(pts[-2][0], pts[-2][1], pts[-1][0], pts[-1][1], self.b, 16 * u)
+
+    def stempel(self, cx, cy, s):
+        u = self.u
+        f = self.font(self.past(s, 40, self.W * 0.26))
+        tmp = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+        b = tmp.textbbox((0, 0), s, font=f)
+        w, h = b[2] - b[0] + int(44 * u), b[3] - b[1] + int(34 * u)
+        lay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        d.rounded_rectangle([0, 0, w - 1, h - 1], radius=8 * u, fill=WIT, outline=self.a, width=int(7 * u))
+        d.text((w / 2, h / 2), s, font=f, fill=self.a, anchor="mm")
+        lay = lay.rotate(-12, expand=True, resample=Image.BICUBIC)
+        cx = min(max(cx, lay.width / 2 + 30 * u), self.W - lay.width / 2 - 30 * u)
+        self.im.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2)))
 
     def strooigoed(self, vermijd):
         """Niveau 11: kreten strooien (emoji-fonts zijn niet overal aanwezig, dus letters)."""
@@ -212,15 +298,92 @@ class Cringe:
                 x, y = self.W * self.rng.uniform(0.1, 0.9), self.H * self.rng.uniform(0.12, 0.8)
                 if all(math.hypot(x - vx * self.W, y - vy * self.H) > (vr + 0.05) * self.W for vx, vy, vr in vermijd):
                     break
-            self.tekst(x, y, s, 44, self.rng.choice([GEEL, WIT]), rand=ROOD, hoek=self.rng.uniform(-25, 25))
+            self.tekst(x, y, s, 44, self.rng.choice([self.b, WIT]), rand=self.a, hoek=self.rng.uniform(-25, 25))
+
+
+def titelbeeld(titel, fontpad, a, b):
+    """Geen foto? Dan bouwen we er een: kleurvlak, stralen, een schreeuwende kop en een mysteriedoos."""
+    W, H = 1280, 720
+    donker = tuple(int(v * 0.28) for v in a[:3])
+    im = Image.new("RGB", (W, H), donker)
+    gloed = Image.new("L", (W // 8, H // 8), 0)
+    ImageDraw.Draw(gloed).ellipse([W // 8 * 0.45, H // 8 * 0.3, W // 8 * 1.05, H // 8 * 1.25], fill=255)
+    gloed = gloed.filter(ImageFilter.GaussianBlur(14)).resize((W, H))
+    im.paste(Image.new("RGB", (W, H), a[:3]), mask=gloed)
+    im = im.convert("RGBA")
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    ver = math.hypot(W, H)
+    for i in range(0, 32, 2):
+        a0, a1 = math.pi * i / 16, math.pi * (i + 1) / 16
+        d.polygon([(W * 0.74, H * 0.66), (W * 0.74 + ver * math.cos(a0), H * 0.66 + ver * math.sin(a0)),
+                   (W * 0.74 + ver * math.cos(a1), H * 0.66 + ver * math.sin(a1))], fill=b[:3] + (46,))
+    im.alpha_composite(lay)
+    d = ImageDraw.Draw(im)
+    # de kop: zo groot mogelijk in maximaal vier regels, laatste regel in de steunkleur
+    woorden, breed, hoog = titel.upper().split(), W * 0.6, H * 0.62
+    for px in range(150, 30, -6):
+        f = ImageFont.truetype(fontpad, px)
+        regels, huidig = [], ""
+        for w in woorden:
+            proef = (huidig + " " + w).strip()
+            if d.textlength(proef, font=f) <= breed or not huidig:
+                huidig = proef
+            else:
+                regels.append(huidig)
+                huidig = w
+        regels.append(huidig)
+        if len(regels) <= 4 and len(regels) * px * 1.08 <= hoog and all(d.textlength(r, font=f) <= breed for r in regels):
+            break
+    y = H * 0.09
+    for i, r in enumerate(regels):
+        laatste = i == len(regels) - 1 and len(regels) > 1
+        d.text((W * 0.05, y), r, font=f, fill=b if laatste else WIT, stroke_width=int(px * 0.12), stroke_fill=ZWART)
+        y += px * 1.08
+    # de mysteriedoos: er moet iets zijn om te omcirkelen
+    x0, y0, k = W * 0.66, H * 0.52, H * 0.27
+    d.rounded_rectangle([x0, y0, x0 + k, y0 + k], radius=18, fill=(25, 25, 25, 255), outline=WIT, width=6)
+    d.text((x0 + k / 2, y0 + k / 2), "?", font=ImageFont.truetype(fontpad, int(k * 0.8)), fill=b, anchor="mm", stroke_width=6, stroke_fill=ZWART)
+    return im.convert("RGB")
 
 
 def maak(args):
-    try:
-        bron = Image.open(args.invoer)
-    except Exception as fout:
-        sys.exit(f"Kan {args.invoer} niet openen: {fout}")
-    c = Cringe(bron, vind_font(args.font), args.niveau, args.seed)
+    stijl = STIJLEN[args.stijl]
+    fontpad = vind_font(args.font)
+    for veld in ("schreeuw", "balk"):
+        if getattr(args, veld) is None:
+            setattr(args, veld, stijl[veld])
+    args.badge = args.badge or stijl["badge"][0]
+    args.badge_sub = args.badge_sub if args.badge_sub is not None else stijl["badge"][1]
+    args.tweede_tekst = args.tweede_tekst or stijl["tweede"]
+    args.stempel = args.stempel or stijl["stempel"]
+    extra = set(filter(None, (args.extra if args.extra is not None else stijl["extra"]).lower().split(",")))
+    onbekend = extra - {"geld", "stralen", "grafiek", "stempel"}
+    if onbekend:
+        sys.exit(f"Onbekende versiering: {', '.join(sorted(onbekend))}. Kies uit geld, stralen, grafiek, stempel.")
+
+    if args.invoer:
+        try:
+            bron = Image.open(args.invoer)
+        except Exception as fout:
+            sys.exit(f"Kan {args.invoer} niet openen: {fout}")
+    elif args.titel:
+        bron = titelbeeld(args.titel, fontpad, stijl["a"], stijl["b"])
+        args.focus = args.focus or (0.735, 0.71)
+        args.straal = args.straal or 0.2
+        args.badge_op = args.badge_op or (0.87, 0.2)
+        args.pijl_vanaf = args.pijl_vanaf or (0.46, 0.8)
+        args.schreeuw_op = args.schreeuw_op or (0.5, 0.7)
+        args.vermijd = (args.vermijd or []) + [(0.14, 0.2), (0.36, 0.2), (0.56, 0.2), (0.14, 0.44), (0.36, 0.44), (0.56, 0.44)]
+        args.stempel_op = args.stempel_op or (0.9, 0.91)
+        extra.discard("stralen")  # zitten al in het titelbeeld
+        if not args.uitvoer:
+            args.uitvoer = "cringe-thumbnail.jpg"
+    else:
+        sys.exit("Geef een afbeelding mee, of alleen --titel \"...\" voor een thumbnail uit het niets.")
+    c = Cringe(bron, fontpad, args.niveau, args.seed, stijl["a"], stijl["b"])
+    if not args.invoer:  # op een vlak in de hoofdkleur valt de hoofdkleur weg
+        c.k, c.k_rand = c.b, ZWART
     W, H, u, n = c.W, c.H, c.u, c.n
     uit = set(args.zonder.upper())
 
@@ -243,27 +406,37 @@ def maak(args):
     dx, dy = dx / m, dy / m
     staart = straal + (150 + n * 8) * u
 
+    if "stralen" in extra:
+        c.stralen(cx, cy, 34 + n * 3)
+    vermijd = [(fx, fy, straal / W)] + [(v[0], v[1], 0.13) for v in args.vermijd or []]
+    if "grafiek" in extra:
+        if args.invoer:
+            gx = 0.52 if fx < 0.5 else 0.12
+            c.grafiek(gx * W, H * 0.86, (gx + 0.36) * W, H * 0.5)
+        else:
+            c.grafiek(0.07 * W, H * 0.84, 0.4 * W, H * 0.64)
+    if "geld" in extra:  # eerst het geld, dan de rest: tekst moet er bovenop blijven
+        c.geldregen(vermijd)
     if "R" not in uit:
         c.cirkel(cx, cy, straal)
     if "I" not in uit:
-        c.pijl(cx + dx * staart, cy + dy * staart, cx + dx * (straal + 6 * u), cy + dy * (straal + 6 * u), ROOD, (15 + n) * u)
+        c.pijl(cx + dx * staart, cy + dy * staart, cx + dx * (straal + 6 * u), cy + dy * (straal + 6 * u), c.k, (15 + n) * u)
     if "N" not in uit:
         if args.schreeuw_op:
             tx, ty = args.schreeuw_op[0] * W, args.schreeuw_op[1] * H
         else:
             tx, ty = cx + dx * (staart + 20 * u), cy + dy * (staart + 20 * u) - 46 * u
         tx, ty = min(max(tx, 160 * u), W - 160 * u), min(max(ty, 70 * u), H - 70 * u)
-        c.tekst(tx, ty, args.schreeuw.upper(), 50 + n * 2, ROOD, rand=WIT, dikte=0.09, hoek=10)
+        c.tekst(tx, ty, args.schreeuw.upper(), c.past(args.schreeuw.upper(), 50 + n * 2, W * 0.36), c.k, rand=c.k_rand, dikte=0.09, hoek=10)
 
     if "I" not in uit and (args.tweede_pijl or n >= 9):
         px, py = args.tweede_pijl or (c.rng.uniform(0.55, 0.8), c.rng.uniform(0.7, 0.82))
         px, py = px * W, py * H
-        c.pijl(px + 112 * u, py + 84 * u, px, py, GEEL, 18 * u)
+        c.pijl(px + 112 * u, py + 84 * u, px, py, c.b, 18 * u)
         tekst = args.tweede_tekst.upper()
         tx2 = min(max(px + 40 * u, W * 0.57), W * 0.7)
-        c.tekst(tx2, min(py + 132 * u, H - 62 * u), tekst, c.past(tekst, 34, W - tx2 - 50 * u), GEEL, hoek=4, anker="lm")
+        c.tekst(tx2, min(py + 132 * u, H - 62 * u), tekst, c.past(tekst, 34, W - tx2 - 50 * u), c.b, hoek=4, anker="lm")
 
-    vermijd = [(fx, fy, straal / W)]
     if "E" not in uit:
         bx, by = args.badge_op or ((0.86, 0.2) if fx < 0.5 else (0.14, 0.2))
         ex, ey, er = c.explosie(bx * W, by * H, args.badge.upper(), args.badge_sub.upper())
@@ -271,8 +444,9 @@ def maak(args):
         ai_x, ai_y = ex, ey + er + 22 * u
     else:
         ai_x, ai_y = (W - 180 * u if fx < 0.5 else 180 * u), 34 * u
-    for v in args.vermijd or []:
-        vermijd.append((v[0], v[1], 0.13))
+    if "stempel" in extra:
+        sx, sy = args.stempel_op or ((0.3, 0.14) if fx < 0.5 else (0.7, 0.14))
+        c.stempel(sx * W, sy * H, args.stempel.upper())
     if "G" not in uit:
         c.glitters(vermijd)
         if not args.geen_ai_badge:
@@ -281,7 +455,7 @@ def maak(args):
         c.strooigoed(vermijd)
     if "!" not in uit:
         balk = args.balk.upper()
-        c.tekst(34 * u, H - 54 * u, balk, c.past(balk, 42, W * 0.5), WIT, rand=ROOD, dikte=0.16, gloed=GEEL, anker="lm")
+        c.tekst(34 * u, H - 54 * u, balk, c.past(balk, 42, W * 0.5), WIT, rand=c.a, dikte=0.16, gloed=c.b, anker="lm")
         c.rand()
 
     doel = args.uitvoer or os.path.splitext(args.invoer)[0] + "-cringe.jpg"
@@ -291,21 +465,26 @@ def maak(args):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Het C.R.I.N.G.E.!-framework: maak van elke foto een schreeuwende thumbnail.")
-    p.add_argument("invoer", help="de nette foto")
+    p = argparse.ArgumentParser(description="De cringifier: maak van een foto, screenshot, slide of losse titel een schreeuwende thumbnail.")
+    p.add_argument("invoer", nargs="?", help="de nette afbeelding (weglaten kan, gebruik dan --titel)")
+    p.add_argument("--titel", help="maak een thumbnail uit het niets met deze kop")
+    p.add_argument("--stijl", default="youtube", choices=sorted(STIJLEN), help="genre: youtube (rood/geel), miljonair (geldregen), goeroe (LinkedIn-blauw), crypto (neon), roddel (roze)")
+    p.add_argument("--extra", help="versiering, kommagescheiden: geld, stralen, grafiek, stempel. Leeg (\"\") zet alles uit. Standaard wat bij de stijl hoort")
+    p.add_argument("--stempel", help="tekst op de stempel")
+    p.add_argument("--stempel-op", type=punt, help="midden van de stempel")
     p.add_argument("-o", "--uitvoer", help="doelbestand (standaard: <invoer>-cringe.jpg)")
     p.add_argument("--niveau", type=int, default=8, choices=range(1, 12), metavar="1-11", help="cringe-niveau, 11 is de bedoeling (standaard 8)")
     p.add_argument("--focus", type=punt, help="midden van de rode cirkel als x,y (0-1)")
     p.add_argument("--straal", type=float, help="straal van de cirkel als fractie van de korte zijde")
     p.add_argument("--pijl-vanaf", type=punt, help="punt waar de rode pijl vandaan komt")
-    p.add_argument("--schreeuw", default="WTF?!", help="de schreeuwtekst bij de pijl")
+    p.add_argument("--schreeuw", help="de schreeuwtekst bij de pijl (standaard uit de stijl)")
     p.add_argument("--schreeuw-op", type=punt, help="positie van de schreeuwtekst")
-    p.add_argument("--badge", default="10X", help="groot getal in de explosie")
-    p.add_argument("--badge-sub", default="MEER CRINGE", help="regel onder het getal")
+    p.add_argument("--badge", help="groot getal in de explosie")
+    p.add_argument("--badge-sub", help="regel onder het getal")
     p.add_argument("--badge-op", type=punt, help="midden van de explosie")
-    p.add_argument("--balk", default="RECRUITERS HATEN HEM", help="tekst linksonder")
+    p.add_argument("--balk", help="tekst linksonder")
     p.add_argument("--tweede-pijl", type=punt, help="punt waar een gele tweede pijl naar wijst (automatisch vanaf niveau 9)")
-    p.add_argument("--tweede-tekst", default="NR. 3 IS BIZAR", help="tekst bij de tweede pijl")
+    p.add_argument("--tweede-tekst", help="tekst bij de tweede pijl")
     p.add_argument("--vermijd", type=punt, action="append", help="plek waar geen glitters mogen komen, bijvoorbeeld een gezicht (herhaalbaar)")
     p.add_argument("--geen-ai-badge", action="store_true", help="laat het 100%% AI-MADE label weg")
     p.add_argument("--zonder", default="", help="stappen overslaan, bijvoorbeeld --zonder GE")

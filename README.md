@@ -2,13 +2,35 @@
 
 **10x meer cringe in 30 seconden. 0 extra waarde.**
 
-Een Claude-skill die van elke nette afbeelding een schreeuwende thumbnail maakt. Rode cirkel, pijl, WTF?!, glitters, explosie, driedubbele rand. Jij zegt "maak dit cringe", Claude doet de rest.
+Een Claude-skill die van alles een schreeuwende clickbait-versie maakt. Een foto, een slide, een losse titel of een nette LinkedIn-post: jij zegt "maak dit cringe", de cringifier doet de rest.
 
 | Voor | Na |
 |---|---|
 | ![Een saaie header](voorbeelden/voor.png) | ![Dezelfde header na het framework](voorbeelden/na.jpg) |
 
 Liever eerst spelen? De webversie draait in je browser: **[erikweertsog.github.io/cringe-framework](https://erikweertsog.github.io/cringe-framework/)**
+
+## Wat je erin kunt gooien
+
+| Jij geeft | Je krijgt |
+|---|---|
+| Een foto, screenshot, slide of grafiek | Dezelfde afbeelding met cirkel, pijl, WTF?! en explosie |
+| Alleen een titel | Een complete thumbnail uit het niets |
+| Een nette tekst | De goeroe-versie, met "Agree?" eronder |
+
+En dat in vijf genres:
+
+| YouTube-miljonair | LinkedIn-goeroe |
+|---|---|
+| ![Geldregen](voorbeelden/miljonair.jpg) | ![Grafiek omhoog](voorbeelden/goeroe.jpg) |
+| **Crypto-neef (niveau 11)** | **Roddelblad** |
+| ![Neon](voorbeelden/crypto.jpg) | ![Roze](voorbeelden/roddel.jpg) |
+
+Deze vier zijn gemaakt van alleen een titel. Bijvoorbeeld:
+
+```bash
+python scripts/cringe.py --titel "Onze printer is stuk" --stijl crypto --niveau 11
+```
 
 ## Waarom dit bestaat
 
@@ -28,15 +50,15 @@ Drie woorden. De rest zit in de skill. De meeste mensen gebruiken AI nog steeds 
 
 ## Het framework
 
-| | Stap | Wat je doet | Waarom het werkt |
+| | In beeld | In tekst | Waarom het werkt |
 |---|---|---|---|
-| **C** | Contrast kapot | Verzadiging op 190%, door de frituur | Een oranje huid wekt vertrouwen |
-| **R** | Rode cirkel | Omcirkel iets, maakt niet uit wat | De kijker denkt dat er iets aan de hand is |
-| **I** | Indringende pijl | Wijs naar de cirkel | Voor wie de cirkel heeft gemist |
-| **N** | Nietszeggende schreeuw | WTF?! of BIZAR!, schuin | Hoe minder het zegt, hoe beter |
-| **G** | Glitters | Sterretjes, overal | Het universele teken voor AI |
-| **E** | Explosie | Stervorm met 10X erin | Waarvan precies vraagt niemand |
-| **!** | Rand en onderbalk | Drie randen, plus iemand die je haat | Klaar. Posten. |
+| **C** | Contrast kapot, door de frituur | Clickbait-opening | Een oranje huid wekt vertrouwen |
+| **R** | Rode cirkel om iets onbelangrijks | Regeleinde na elke zin | De kijker denkt dat er iets aan de hand is |
+| **I** | Indringende pijl | Ik-verhaal met een taxichauffeur | Voor wie de cirkel heeft gemist |
+| **N** | Nietszeggende schreeuw | Nepbescheidenheid | Hoe minder het zegt, hoe beter |
+| **G** | Glitters | Genummerde lessen | Het universele teken voor AI |
+| **E** | Explosie met 10X erin | Emoji als opsommingsteken | Waarvan precies vraagt niemand |
+| **!** | Rand en onderbalk | "Agree?" | Klaar. Posten. |
 
 ## Resultaten
 
@@ -52,7 +74,7 @@ Je hebt geen programmeerkennis nodig.
 **In Claude (web, desktop of app)**
 1. Download deze repo als zip via de groene knop **Code → Download ZIP**.
 2. Upload de zip bij Skills in je Claude-instellingen.
-3. Geef Claude een afbeelding en zeg: "maak dit cringe".
+3. Geef Claude een afbeelding, een titel of een tekst en zeg: "maak dit cringe".
 
 **In Claude Code**
 Zet de map `cringe-framework` in `~/.claude/skills/`.
@@ -61,16 +83,18 @@ Zet de map `cringe-framework` in `~/.claude/skills/`.
 ```bash
 pip install pillow
 python scripts/cringe.py foto.jpg --niveau 11
+python scripts/cringe.py slide.png --stijl goeroe
+python scripts/cringe.py --titel "Ik at 30 dagen alleen kantinebroodjes" --stijl miljonair
 ```
 Alle knoppen: `python scripts/cringe.py --help`. Of gebruik de [webversie](https://erikweertsog.github.io/cringe-framework/), daar blijft je foto in je eigen browser.
 
 ## Wat de skill beter doet dan het script
 
-Het script strooit. De skill kijkt eerst. Claude zoekt een voorwerp dat geen aandacht verdient en omcirkelt dat, houdt gezichten vrij, verzint teksten die bij het onderwerp passen en controleert het resultaat voordat jij het ziet. Vraag je om "nog meer", dan gaat het niveau twee omhoog. Het gaat tot 11.
+Het script strooit. De skill kijkt eerst. Claude kiest het genre dat bij je onderwerp past, zoekt een voorwerp dat geen aandacht verdient en omcirkelt dat, houdt gezichten vrij, verzint de teksten en controleert het resultaat voordat jij het ziet. Tekst cringificeren kan alleen de skill. Vraag je om "nog meer", dan gaat het niveau twee omhoog. Het gaat tot 11.
 
 ## Spelregels
 
-Het is een grap over een genre, niet over mensen. Gebruik je eigen beeld, of dat van iemand die erom kan lachen. De skill maakt geen nieuwe gezichten en zet geen teksten over personen op de foto.
+Het is een grap over een genre, niet over mensen. Gebruik je eigen beeld, of dat van iemand die erom kan lachen. De skill maakt geen nieuwe gezichten, zet geen teksten over personen op de foto en doet genres na, geen bestaande makers.
 
 ## Veelgestelde vragen
 

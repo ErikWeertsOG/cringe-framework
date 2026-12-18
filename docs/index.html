@@ -91,13 +91,22 @@
       <input id="niveau" type="range" min="1" max="11" value="8" aria-label="Cringe-niveau">
       <small id="niveauTekst" class="lees"></small>
 
+      <label for="stijl">Genre</label>
+      <select id="stijl" style="width:100%;padding:8px;font-size:15px;background:#000;color:#fff;border:2px solid #555">
+        <option value="youtube">YouTuber (rood en geel)</option>
+        <option value="miljonair">YouTube-miljonair</option>
+        <option value="goeroe">LinkedIn-goeroe</option>
+        <option value="crypto">Crypto-neef</option>
+        <option value="roddel">Roddelblad</option>
+      </select>
+
       <h3 style="margin-top:14px">De 7 stappen</h3>
       <div id="stappen"></div>
 
       <label for="schreeuw">Schreeuwtekst (stap N)</label>
       <input id="schreeuw" type="text" value="WTF?!" maxlength="18">
       <label for="badge">Explosie (stap E)</label>
-      <input id="badge" type="text" value="10X" maxlength="6">
+      <input id="badge" type="text" value="10X" maxlength="10">
       <label for="badgeSub">Onder de explosie</label>
       <input id="badgeSub" type="text" value="MEER CRINGE" maxlength="16">
       <label for="balk">Onderbalk (stap !)</label>
@@ -137,7 +146,7 @@
   <details><summary>Waar gaat mijn foto heen?</summary><p>Nergens. Alles gebeurt op een canvas in je eigen browser. Er is geen server, geen account en geen nieuwsbrief.</p></details>
   <details><summary>Mag ik hier foto's van anderen doorheen halen?</summary><p>Doe het met je eigen beeld, of met dat van iemand die erom kan lachen en het goed vindt. Het is een grap, geen wapen.</p></details>
   <details><summary>Waarom gaat de schuif tot 11?</summary><p>Omdat 10 de ondergrens is.</p></details>
-  <details><summary>Kan dit ook zonder browser?</summary><p>Ja. Het is eigenlijk een Claude-skill. Installeer hem en zeg "maak dit cringe". Of draai het script los: <code>python scripts/cringe.py foto.jpg --niveau 11</code>.</p></details>
+  <details><summary>Kan dit ook zonder browser?</summary><p>Ja. Het is eigenlijk een Claude-skill. Die kan meer dan deze pagina: thumbnails uit alleen een titel, geldregen en je nette LinkedIn-post omschrijven tot goeroe-post. Installeer hem en zeg "maak dit cringe". Of draai het script los: <code>python scripts/cringe.py foto.jpg --niveau 11</code>.</p></details>
 </main>
 
 <footer>
@@ -151,7 +160,14 @@
   const $ = id => document.getElementById(id);
   const canvas = $('c'), ctx = canvas.getContext('2d');
   const FONT = 'Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif';
-  const ROOD = '#ff0000', GEEL = '#ffe600';
+  let ROOD = '#ff0000', GEEL = '#ffe600';
+  const STIJLEN = {
+    youtube:   ['#ff0000','#ffe600','WTF?!','10X','MEER CRINGE','RECRUITERS HATEN HEM'],
+    miljonair: ['#ff2828','#ffe600','€10.000?!','€1','VS €100.000','LAATSTE DIE STOPT WINT'],
+    goeroe:    ['#0a66c2','#ffd600','AGREE?','7','LESSEN','IK NAM ONTSLAG. DIT LEERDE IK.'],
+    crypto:    ['#9632ff','#00ff8c','TO THE MOON','100X','GEGARANDEERD*','*GEEN FINANCIEEL ADVIES'],
+    roddel:    ['#ff008c','#ffe600','SHOCK!','EXCLUSIEF','ALLEEN HIER',"COLLEGA'S DOEN BOEKJE OPEN"]
+  };
   const STAPPEN = [['C','Contrast kapot'],['R','Rode cirkel'],['I','Indringende pijl'],['N','Nietszeggende schreeuw'],['G','Glitters'],['E','Explosie'],['!','Rand en onderbalk']];
   const NIVEAUS = ['', 'Stagiair met Canva.', 'LinkedIn-coach, eerste week.', 'Webinar-uitnodiging.', 'Groeihacker met ringlamp.', 'Affiliate-marketeer.', 'Crypto-neef.', 'YouTuber met 400 abonnees.', 'AI-goeroe met nieuwsbrief.', 'Dropshipper in Dubai.', 'Volledig losgeslagen.', 'ELF. Hier is geen weg meer terug.'];
   const SCHREEUW = ['WTF?!','BIZAR!','WAT?!','NIET NORMAAL','KIJK DAN','HUH?!','OMG','DIT DUS','ZIEK!','SERIEUS?!'];
@@ -255,7 +271,7 @@
       pijl(px+120*u, py+110*u, px, py, GEEL, 22*u); tekst('NR. 3 IS BIZAR', px+30*u, py+150*u, 34*u, GEEL, null, -5, {cursief:true}); }
     if (E) { const bx = fx < W/2 ? W-165*u : 165*u, by = 150*u, br = (112+n*3)*u;
       ster(bx,by,br+9*u,14,0.74,'#000',-0.2); ster(bx,by,br,14,0.74,ROOD,-0.2);
-      tekst($('badge').value.toUpperCase(), bx, by-22*u, 70*u, GEEL, null, -8, {uitlijn:'center', cursief:true});
+      tekst($('badge').value.toUpperCase(), bx, by-22*u, Math.min(70, 300/Math.max(3,$('badge').value.length))*u, GEEL, null, -8, {uitlijn:'center', cursief:true});
       tekst($('badgeSub').value.toUpperCase(), bx, by+38*u, 27*u, '#fff', null, -8, {uitlijn:'center'}); }
     if (G) { const aantal = 3 + Math.round(n*1.6);
       for (let i=0;i<aantal;i++) { const sx = W*(0.04+r()*0.92), sy = H*(0.06+r()*0.86), sr = (12+r()*20)*u;
@@ -278,6 +294,8 @@
   ['schreeuw','badge','badgeSub','balk'].forEach(id => $(id).addEventListener('input', teken));
   $('bestand').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; st.img = await laad(URL.createObjectURL(f)); st.focus = null; teken(); });
   canvas.addEventListener('click', e => { const b = canvas.getBoundingClientRect(); st.focus = { x:(e.clientX-b.left)/b.width, y:(e.clientY-b.top)/b.height }; teken(); });
+  $('stijl').addEventListener('change', e => { const [a,b,sch,bd,sub,balk] = STIJLEN[e.target.value]; ROOD = a; GEEL = b;
+    $('schreeuw').value = sch; $('badge').value = bd; $('badgeSub').value = sub; $('balk').value = balk; teken(); });
   const kies = (lijst, r) => lijst[Math.floor(r()*lijst.length)];
   $('verras').addEventListener('click', () => { st.seed = Math.floor(Math.random()*1e9); const r = rng(st.seed); st.focus = null;
     $('schreeuw').value = kies(SCHREEUW,r); $('balk').value = kies(BALK,r); const b = kies(BADGE,r); $('badge').value = b[0]; $('badgeSub').value = b[1]; teken(); });
