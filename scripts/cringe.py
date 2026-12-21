@@ -291,10 +291,10 @@ class Cringe:
         cx = min(max(cx, lay.width / 2 + 30 * u), self.W - lay.width / 2 - 30 * u)
         self.im.alpha_composite(lay, (int(cx - lay.width / 2), int(cy - lay.height / 2)))
 
-    def kop(self, x, y, titel, breed):
+    def kop(self, x, y, titel, breed, max_px=120):
         """Een schreeuwende kop over de foto. Laatste regel in de steunkleur."""
         woorden, d = titel.upper().split(), ImageDraw.Draw(self.im)
-        for px in range(120, 28, -4):
+        for px in range(max_px, 28, -4):
             f = self.font(px)
             regels, huidig = [], ""
             for w in woorden:
@@ -444,7 +444,7 @@ def maak(args):
         c.pijl(cx + dx * staart, cy + dy * staart, cx + dx * (straal + 6 * u), cy + dy * (straal + 6 * u), c.k, (15 + n) * u)
     if args.kop and args.invoer:
         kx, ky = args.kop_op or (0.05, 0.05)
-        c.kop(kx * W, ky * H, args.kop, args.kop_breedte * W)
+        c.kop(kx * W, ky * H, args.kop, args.kop_breedte * W, args.kop_grootte)
     if "N" not in uit:
         if args.schreeuw_op:
             tx, ty = args.schreeuw_op[0] * W, args.schreeuw_op[1] * H
@@ -474,6 +474,8 @@ def maak(args):
     if "G" not in uit:
         c.glitters(vermijd)
         if not args.geen_ai_badge:
+            if args.ai_badge_op:
+                ai_x, ai_y = args.ai_badge_op[0] * W, args.ai_badge_op[1] * H
             c.ai_badge(ai_x, min(ai_y, H - 90 * u))
     if n >= 11:
         c.strooigoed(vermijd)
@@ -495,6 +497,8 @@ def main():
     p.add_argument("--kop", help="grote kop over een bestaande afbeelding, bijvoorbeeld \"Dit leerde ik in 2027\"")
     p.add_argument("--kop-op", type=punt, help="linkerbovenhoek van de kop (standaard 0.05,0.05)")
     p.add_argument("--kop-breedte", type=float, default=0.55, help="maximale breedte van de kop als fractie van de afbeelding")
+    p.add_argument("--kop-grootte", type=int, default=120, help="maximale lettergrootte van de kop (standaard 120, kleiner bij weinig lege ruimte)")
+    p.add_argument("--ai-badge-op", type=punt, help="positie van het 100%% AI-MADE label (midden-boven)")
     p.add_argument("--stijl", default="youtube", choices=sorted(STIJLEN), help="genre: youtube (rood/geel), miljonair (geldregen), goeroe (LinkedIn-blauw), crypto (neon), roddel (roze)")
     p.add_argument("--extra", help="versiering, kommagescheiden: geld, stralen, grafiek, stempel. Leeg (\"\") zet alles uit. Standaard wat bij de stijl hoort")
     p.add_argument("--stempel", help="tekst op de stempel")
