@@ -15,10 +15,20 @@ Liever eerst spelen? De webversie draait in je browser: **[erikweertsog.github.i
 | Jij geeft | Je krijgt |
 |---|---|
 | Een foto, screenshot, slide of grafiek | Dezelfde afbeelding met cirkel, pijl, WTF?! en explosie |
-| Alleen een titel | Een complete thumbnail uit het niets |
+| Alleen een titel | Een getekende voor/na-thumbnail met één domme grap |
 | Een nette tekst | De goeroe-versie, met "Agree?" eronder |
 
-En dat in vijf genres:
+### Van titel naar tekening
+
+Je geeft een zin. Claude zoekt het voorwerp erin, neemt dat veel te letterlijk en tekent het twee keer: zielig en in goud.
+
+| "We draaien het kanon om" | "Onze printer is stuk" |
+|---|---|
+| ![Een grijs en een gouden kanon](voorbeelden/kanon.png) | ![Een kapotte printer en een printer die opstijgt](voorbeelden/printer.png) |
+
+De paperclip is omcirkeld. Daar is geen reden voor.
+
+### Of snel, in vijf genres
 
 | YouTube-miljonair | LinkedIn-goeroe |
 |---|---|
@@ -26,7 +36,7 @@ En dat in vijf genres:
 | **Crypto-neef (niveau 11)** | **Roddelblad** |
 | ![Neon](voorbeelden/crypto.jpg) | ![Roze](voorbeelden/roddel.jpg) |
 
-Deze vier zijn gemaakt van alleen een titel. Bijvoorbeeld:
+Deze vier maakt het script zelf, zonder tekening. Bijvoorbeeld:
 
 ```bash
 python scripts/cringe.py --titel "Onze printer is stuk" --stijl crypto --niveau 11
@@ -84,6 +94,7 @@ Zet de map `cringe-framework` in `~/.claude/skills/`.
 pip install pillow
 python scripts/cringe.py foto.jpg --niveau 11
 python scripts/cringe.py slide.png --stijl goeroe
+python scripts/render.py assets/voor-na.html -o thumb.png   # eerst de teksten in het bestand aanpassen
 python scripts/cringe.py --titel "Ik at 30 dagen alleen kantinebroodjes" --stijl miljonair
 ```
 Alle knoppen: `python scripts/cringe.py --help`. Of gebruik de [webversie](https://erikweertsog.github.io/cringe-framework/), daar blijft je foto in je eigen browser.

@@ -12,7 +12,7 @@ Je maakt van iets nets iets schreeuwerigs. Het is satire op een genre: YouTube-t
 | De gebruiker geeft | Jij maakt | Hoe |
 |---|---|---|
 | Een foto, screenshot, slide, grafiek of header | Dezelfde afbeelding als thumbnail | Route A, met het script |
-| Alleen een onderwerp, titel of zin | Een thumbnail uit het niets | Route B, script met `--titel` |
+| Alleen een onderwerp, titel of zin | Een getekende voor/na-thumbnail | Route B, sjabloon `assets/voor-na.html` |
 | Een tekst: post, vacature, bio, mail, functietitel | De cringe-versie van die tekst | Route C, zonder script |
 
 Vraagt iemand "maak dit cringe" bij een post mét afbeelding, doe dan beide: route A voor het beeld en route C voor de tekst.
@@ -84,19 +84,36 @@ Het zijn genres, geen personen. Maak nooit het gezicht, het logo of de huisstijl
 
 ## Route B: alleen een titel
 
-Geen beeld nodig. Het script bouwt een vlak met stralen, zet de titel er groot op en plaatst een mysteriedoos om te omcirkelen.
+Bedenk eerst het beeld, teken daarna. Eén grap die je in een seconde snapt wint het van tien effecten.
+
+1. **Zoek het ding.** Welk voorwerp of welke beeldspraak zit er in de titel? Neem die letterlijk. "We draaien het kanon om" wordt een kanon dat omdraait. "Onze printer is stuk" wordt een printer die na een peptalk de ruimte in gaat. Zit er geen voorwerp in, kies er dan zelf een.
+
+2. **Maak er voor en na van.** Links is het grijs, nat en zielig. Rechts is hetzelfde ding goud en belachelijk succesvol. Teken links en rechts hetzelfde voorwerp, dan ziet de kijker meteen wat er veranderd is.
+
+3. **Schrijf de teksten.** Alles in hoofdletters.
+   - Kop: maximaal 6 woorden, met het voorwerp tussen sterretjes. `WIJ DRAAIDEN HET *KANON* OM`
+   - Quote links: maximaal 22 tekens, een klacht
+   - Quote rechts: maximaal 26 tekens, de overwinning
+   - Badge: een getal met een belofte die nergens op slaat
+   - Cirkel: een emoji die er niets mee te maken heeft
+
+4. **Teken.** Kopieer `assets/voor-na.html` naar een nieuw bestand in dezelfde map, zodat het lettertype blijft werken. Pas alleen het blok `PAS DIT AAN` aan. Teken het voorwerp zelf in SVG: simpele vormen, zwarte rand van 7 px, `filter="url(#sticker)"` eromheen. Gebruik `url(#staal)` voor de sneue en `url(#goud)` voor de gouden versie. Emoji zijn prima als bijrol, niet als hoofdrol. `voorbeelden/printer.html` in de GitHub-repo is een tweede uitgewerkt voorbeeld.
+
+5. **Render en kijk.**
+
+   ```bash
+   python scripts/render.py assets/mijn-thumb.html -o thumb.png
+   ```
+
+   Loop de lijst onder Controle na. Raken een tekening, een tekst of de cirkel elkaar, verschuif ze dan en render opnieuw. Reken op minstens één ronde.
+
+Vindt het script geen browser, of wil de gebruiker een genre als `crypto` of `roddel`, gebruik dan de snelle versie zonder tekening:
 
 ```bash
 python scripts/cringe.py --titel "Ik at 30 dagen alleen kantinebroodjes" --stijl miljonair -o thumb.jpg
 ```
 
-Herschrijf de titel eerst naar het genre. Houd hem onder de acht woorden en zet het woord dat moet knallen achteraan, want de laatste regel krijgt de steunkleur.
-
-| Net | Cringe |
-|---|---|
-| Kwartaalupdate Q4 | DIT KWARTAAL VERANDERDE ALLES |
-| Nieuwe koffiemachine op de derde | IK TESTTE DE KOFFIE VAN €4.000 |
-| Tips voor een goed sollicitatiegesprek | 7 ZINNEN WAAR RECRUITERS VAN SCHRIKKEN |
+Gaat het om iets van het werk, zoals een vergadering? Laat dan klantnamen, bedragen en letterlijke uitspraken van collega's weg, tenzij de gebruiker ze er bewust in wil.
 
 ## Route C: tekst
 

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="nl"><meta charset="utf-8"><title>Cringifier: voor/na</title>
+<style>
+@font-face{font-family:Anton;src:url("Anton-Regular.ttf")}
+*{margin:0}body{width:1280px;height:720px;overflow:hidden}svg{display:block}
+.k{font-family:Anton,Impact,sans-serif;paint-order:stroke;stroke:#000;stroke-linejoin:round}
+.e{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+</style>
+<script>
+// ===== PAS DIT AAN =====
+// Het canvas is 1280 x 720. Vrije ruimte voor de tekeningen:
+//   VOOR: x 30-460, y 250-600     NA: x 510-1250, y 250-600 (rechtsboven zit de explosie)
+const kanon=(metaal,hout)=>`<path d="M-120 28 L40 38 L70 92 L-150 92Z" fill="${hout}" stroke="#000" stroke-width="7" stroke-linejoin="round"/>
+<g transform="rotate(-14)" fill="url(#${metaal})" stroke="#000" stroke-width="7" stroke-linejoin="round"><circle cx="-128" r="20"/><path d="M-112 -52 Q-120 0 -112 52 L150 36 L150 -36Z"/><rect x="140" y="-47" width="34" height="94" rx="9"/><path d="M-50 -48V48M40 -43V43"/></g>
+<g transform="translate(-30 82)"><circle r="54" fill="${hout}" stroke="#000" stroke-width="8"/><circle r="38" fill="#e9b06a" stroke="#000" stroke-width="5"/>${[0,45,90,135].map(a=>`<path d="M-38 0H38" transform="rotate(${a})" stroke="${hout}" stroke-width="10"/>`).join('')}<circle r="13" fill="#222"/></g>`;
+const emoji=(e,x,y,px,hoek=0)=>`<text class="e" transform="translate(${x} ${y}) rotate(${hoek})" font-size="${px}" text-anchor="middle">${e}</text>`;
+const CRINGE = {
+  kop: 'WIJ DRAAIDEN HET *KANON* OM',          // *woord* wordt geel
+  badge: ['7', 'LESSEN'],
+  cirkel: { emoji: '☕', plek: [910, 558] },    // omcirkel iets dat er niet toe doet
+  voor: { label: 'VOOR 😭', quote: '“DIT VOELT ONVEILIG.”', tekening: `
+    <g filter="url(#sticker)" transform="translate(345 475) scale(-.8 .8)">${kanon('staal','#6b4a2c')}</g>
+    ${emoji('😰',103,600,118)}` },
+  na: { label: 'NA 🚀', quote: '“NIET MEER NAAR ONS.”', tekening: `
+    <g filter="url(#sticker)" transform="translate(745 465) scale(1.08)">${kanon('goud','#8a3b12')}</g>
+    ${emoji('💥',965,460,150,-14)}
+    ${emoji('💸',940,318,50,-20)}${emoji('💸',1040,400,48,20)}${emoji('💸',1110,450,60,15)}${emoji('💸',1035,555,52,-10)}${emoji('💸',1195,440,44,25)}
+    ${emoji('🤑',1185,592,125)}` },
+};
+// ===== HIERONDER NIET NODIG =====
+</script>
+<svg id="doek" width="1280" height="720" viewBox="0 0 1280 720"></svg>
+<script>
+const ster=(n,R,r)=>{let p='';for(let i=0;i<2*n;i++){const a=Math.PI*i/n,q=i%2?r:R;p+=(i?'L':'M')+(q*Math.cos(a)).toFixed(1)+' '+(q*Math.sin(a)).toFixed(1)}return p+'Z'};
+const k=(x,y,px,vul,rand,t,extra='')=>`<text class="k" x="${x}" y="${y}" font-size="${px}" fill="${vul}" stroke-width="${rand}" text-anchor="middle" ${extra}>${t}</text>`;
+let stralen='',regen='';
+for(let i=0;i<32;i+=2){const a=Math.PI*i/16,b=Math.PI*(i+1)/16;stralen+=`<path d="M745 465L${745+1200*Math.cos(a)} ${465+1200*Math.sin(a)}L${745+1200*Math.cos(b)} ${465+1200*Math.sin(b)}Z"/>`}
+for(let i=0;i<60;i++)regen+=`<path d="M${i*97%600} ${i*151%600}l-10 38"/>`;
+const [cx,cy]=CRINGE.cirkel.plek;
+document.getElementById('doek').innerHTML=`
+<defs>
+<radialGradient id="warm" cx=".45" cy=".6" r=".9"><stop offset="0" stop-color="#ffe94a"/><stop offset=".5" stop-color="#ff8a00"/><stop offset="1" stop-color="#d81500"/></radialGradient>
+<linearGradient id="grijs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b98a6"/><stop offset="1" stop-color="#46505c"/></linearGradient>
+<linearGradient id="staal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8794"/><stop offset=".3" stop-color="#3a414b"/><stop offset="1" stop-color="#0f1216"/></linearGradient>
+<linearGradient id="goud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".35" stop-color="#ffc400"/><stop offset="1" stop-color="#a85f00"/></linearGradient>
+<filter id="schaduw" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-opacity=".5"/></filter>
+<filter id="sticker" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="6" result="d"/><feFlood flood-color="#fff"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<clipPath id="links"><path d="M0 0H560L470 720H0Z"/></clipPath><clipPath id="rechts"><path d="M560 0H1280V720H470Z"/></clipPath>
+</defs>
+<g clip-path="url(#links)"><rect width="600" height="720" fill="url(#grijs)"/><g stroke="#fff" stroke-opacity=".13" stroke-width="3">${regen}</g><rect y="610" width="600" height="110" fill="#30373f"/></g>
+<g clip-path="url(#rechts)"><rect x="440" width="840" height="720" fill="url(#warm)"/><g fill="#fff" fill-opacity=".2">${stralen}</g><rect x="440" y="610" width="840" height="110" fill="#8d1500"/></g>
+<path d="M560 -10L470 730" stroke="#fff" stroke-width="14"/>
+${CRINGE.voor.tekening}${CRINGE.na.tekening}
+<g filter="url(#schaduw)">${k(640,118,112,'#fff',24,CRINGE.kop.replace(/\*(.+?)\*/g,'<tspan fill="#ffe600">$1</tspan>'),'id="kop"')}</g>
+<g transform="rotate(-4 180 195)"><rect x="50" y="158" width="250" height="78" fill="#222" stroke="#fff" stroke-width="6"/>${k(175,217,54,'#fff',0,CRINGE.voor.label,'data-max="225"')}</g>
+<g transform="rotate(3 700 195)"><rect x="595" y="158" width="210" height="78" fill="#00a83b" stroke="#fff" stroke-width="6"/>${k(700,217,54,'#fff',0,CRINGE.na.label,'data-max="185"')}</g>
+${k(250,692,44,'#fff',10,CRINGE.voor.quote,'data-max="400"')}
+${k(865,692,56,'#ffe600',12,CRINGE.na.quote,'data-max="720"')}
+<g transform="translate(1140 245) rotate(10)"><path d="${ster(16,112,88)}" fill="#e60023" stroke="#fff" stroke-width="7"/>${k(0,18,92,'#ffe600',14,CRINGE.badge[0],'data-max="140"')}${k(0,60,35,'#fff',8,CRINGE.badge[1],'data-max="150"')}</g>
+<text class="e" x="${cx}" y="${cy+20}" font-size="58" text-anchor="middle">${CRINGE.cirkel.emoji}</text>
+<ellipse cx="${cx}" cy="${cy}" rx="58" ry="54" fill="none" stroke="#fff" stroke-width="17"/><ellipse cx="${cx}" cy="${cy}" rx="58" ry="54" fill="none" stroke="#f00" stroke-width="10"/>
+<rect x="6" y="6" width="1268" height="708" fill="none" stroke="#ffe600" stroke-width="12"/>`;
+// maak tekst passend
+document.fonts.load('50px Anton').then(()=>document.fonts.ready).then(()=>{
+  const pas=(el,max)=>{let px=+el.getAttribute('font-size');while(el.getComputedTextLength()>max&&px>14)el.setAttribute('font-size',--px)};
+  pas(document.getElementById('kop'),1215);document.querySelectorAll('[data-max]').forEach(el=>pas(el,+el.dataset.max));
+});
+</script>
+</html>
