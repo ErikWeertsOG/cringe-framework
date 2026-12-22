@@ -435,7 +435,7 @@ def maak(args):
             gx = 0.52 if fx < 0.5 else 0.12
             c.grafiek(gx * W, H * 0.86, (gx + 0.36) * W, H * 0.5)
         else:
-            c.grafiek(0.07 * W, H * 0.84, 0.4 * W, H * 0.64)
+            c.grafiek(0.06 * W, H * 0.93, 0.33 * W, H * 0.8)
     if "geld" in extra:  # eerst het geld, dan de rest: tekst moet er bovenop blijven
         c.geldregen(vermijd)
     if "R" not in uit:
